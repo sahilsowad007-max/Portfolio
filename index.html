@@ -169,10 +169,21 @@
     .cursor{width:8px;height:8px;background:var(--accent);transform:translate(-50%,-50%);mix-blend-mode:difference}
     .cursor-ring{
       width:36px;height:36px;border:1.5px solid rgba(255,255,255,.48);
-      transform:translate(-50%,-50%);transition:width .25s,height .25s,border-color .25s,background .25s;
+      translate:-50% -50%;  /* centring lives in the individual `translate` property so JS can own `transform` without reading layout */
+      transition:width .25s,height .25s,border-color .25s,background .25s;
     }
     .cursor-ring.grow{width:64px;height:64px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.78)}
     @media(hover:none){.cursor,.cursor-ring{display:none}}
+
+    /* Tilt cards: a JS spring owns `transform` while .tilting is set. The CSS transform transition
+       is dropped (it would fight the spring), the other hover transitions keep easing, and the
+       compositor layer exists only while the card is actually moving. */
+    .tilting{
+      will-change:transform;
+      transition-property:border-color,box-shadow,background-color,opacity !important;
+      transition-duration:.35s !important;
+      transition-delay:0s !important;
+    }
 
     .nav{
       position:fixed;top:18px;left:50%;transform:translateX(-50%);
@@ -185,10 +196,16 @@
       transition:box-shadow .4s,background .4s,border-color .4s;
     }
     .nav.scrolled{background:rgba(12,12,12,.92);border-color:rgba(255,255,255,.24);box-shadow:0 16px 60px rgba(0,0,0,.45),0 0 30px rgba(255,255,255,.07)}
-    .brand{font-weight:900;letter-spacing:-.04em;font-size:18px}
+    .brand{position:relative;font-weight:900;letter-spacing:-.04em;font-size:1.125rem}
     .brand span{color:var(--accent)}
-    .navlinks{display:flex;gap:24px;color:var(--muted);font-size:13px;font-weight:500}
+    .navlinks{display:flex;gap:24px;color:var(--muted);font-size:0.8125rem;font-weight:500}
     .navlinks a{position:relative;padding:4px 2px;transition:color .3s}
+    /* invisible hit-area growth: 44px+ touch targets without changing the visual layout */
+    .brand:before,.navlinks a:before,.navcta:before{content:"";position:absolute;inset:-8px -6px}
+    .navcta:before{inset:-4px}
+    .skip-link{position:fixed;top:-120px;left:16px;z-index:300;padding:12px 18px;border-radius:999px;background:var(--accent);color:var(--bg);font-weight:800;font-size:0.875rem;transition:top .25s cubic-bezier(.22,1,.36,1)}
+    .skip-link:focus{top:16px}
+    main:focus{outline:none}
     .navlinks a:after{
       content:"";position:absolute;left:0;bottom:-2px;height:2px;width:0;
       background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .35s cubic-bezier(.22,1,.36,1);
@@ -197,8 +214,8 @@
     .navlinks a:hover:after,.navlinks a.active:after{width:100%}
     .navlinks a.active{color:white}
     .navcta{
-      padding:9px 15px;border-radius:999px;background:var(--accent);color:var(--bg);
-      font-weight:800;font-size:12px;display:inline-block;transition:background .3s,color .3s,box-shadow .3s,transform .4s cubic-bezier(.22,1,.36,1);
+      position:relative;padding:9px 15px;border-radius:999px;background:var(--accent);color:var(--bg);
+      font-weight:800;font-size:0.75rem;display:inline-block;transition:background .3s,color .3s,box-shadow .3s,transform .4s cubic-bezier(.22,1,.36,1);
     }
     .navcta:hover{background:#DADADA;color:var(--bg);box-shadow:0 0 24px rgba(255,255,255,.18)}
     /* Press feedback: instant on pointer-down (100ms), eases back on release */
@@ -207,7 +224,7 @@
     /* ---------- Mobile nav toggle (base, hidden on desktop) ---------- */
     .nav-toggle{
       display:none;
-      width:40px;height:40px;border-radius:50%;
+      width:44px;height:44px;border-radius:50%;
       border:1px solid var(--line);background:rgba(255,255,255,.06);
       color:var(--text);cursor:pointer;align-items:center;justify-content:center;
       position:relative;z-index:60;transition:background .3s,border-color .3s,transform .4s cubic-bezier(.22,1,.36,1);
@@ -229,7 +246,7 @@
 
     .hero{min-height:100vh;display:grid;place-items:center;padding:150px 0 90px;position:relative;overflow:hidden}
     .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:60px;align-items:center;position:relative;z-index:2}
-    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#D6D6D6;font-size:12px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:25px;font-weight:700}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#D6D6D6;font-size:0.75rem;text-transform:uppercase;letter-spacing:.14em;margin-bottom:25px;font-weight:700}
     .dot{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 18px var(--accent);animation:pulse 2.2s ease-in-out infinite}
     @keyframes pulse{50%{box-shadow:0 0 26px var(--accent);transform:scale(1.25)}}
     h1{
@@ -243,17 +260,17 @@
       background-size:220% 100%;animation:shimmer 6s ease-in-out infinite;
     }
     @keyframes shimmer{50%{background-position:100% 0}}
-    .hero-copy{max-width:650px;color:var(--muted);font-size:17px;margin-top:28px;font-weight:400}
+    .hero-copy{max-width:650px;color:var(--muted);font-size:1.0625rem;margin-top:28px;font-weight:400}
     .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
     .btn{
-      padding:13px 18px;border-radius:999px;border:1px solid var(--line);font-weight:800;font-size:13px;
+      padding:13px 18px;border-radius:999px;border:1px solid var(--line);font-weight:800;font-size:0.8125rem;
       transition:border-color .3s,box-shadow .3s,background .3s,color .3s,transform .4s cubic-bezier(.22,1,.36,1);display:inline-block;
     }
     .btn.primary{background:var(--accent);color:var(--bg)}
     .btn.primary:hover{background:#DADADA;box-shadow:0 12px 34px rgba(255,255,255,.16)}
     .btn:hover{border-color:var(--accent);box-shadow:0 0 26px rgba(255,255,255,.16)}
-    .meta-row{display:flex;gap:34px;margin-top:42px;color:var(--muted);font-size:12px;font-weight:600}
-    .meta-row strong{display:block;color:var(--text);font-size:15px;margin-bottom:2px;font-weight:800}
+    .meta-row{display:flex;gap:34px;margin-top:42px;color:var(--muted);font-size:0.75rem;font-weight:600}
+    .meta-row strong{display:block;color:var(--text);font-size:0.9375rem;margin-bottom:2px;font-weight:800}
 
     /* ---------- Hero radial orbit (endless media ring) ---------- */
     .hero-orbit{
@@ -406,7 +423,7 @@
       mask-image:radial-gradient(circle,black 10%,transparent 70%);-webkit-mask-image:radial-gradient(circle,black 10%,transparent 70%);
       opacity:.85;pointer-events:none;
     }
-    .grid-cross{position:absolute;font-size:12px;font-weight:300;color:rgba(255,255,255,.35);line-height:1}
+    .grid-cross{position:absolute;font-size:0.75rem;font-weight:300;color:rgba(255,255,255,.35);line-height:1}
     .grid-cross.c-tl{top:15%;left:15%}.grid-cross.c-tr{top:15%;right:15%}
     .grid-cross.c-bl{bottom:15%;left:15%}.grid-cross.c-br{bottom:15%;right:15%}
 
@@ -520,14 +537,14 @@
     .section-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:45px}
     .kicker{font-size:.75rem;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px;font-weight:800}
     h2{font-size:clamp(38px,5vw,64px);line-height:1;letter-spacing:-.04em;font-weight:900}
-    .section-intro{max-width:410px;color:var(--muted);font-size:14px;font-weight:400}
+    .section-intro{max-width:410px;color:var(--muted);font-size:0.875rem;font-weight:400}
 
     /* ---------- Tilt cards (services) ---------- */
     .services{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;perspective:1400px}
     .service{
       min-height:260px;padding:28px;border:1px solid var(--line);border-radius:var(--radius);
       background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.018));
-      position:relative;overflow:hidden;transform-style:preserve-3d;will-change:transform;
+      position:relative;overflow:hidden;transform-style:preserve-3d;
       transition:border-color .35s,box-shadow .35s;
     }
     .service:hover{border-color:rgba(255,255,255,.4);box-shadow:0 30px 60px rgba(0,0,0,.4),0 0 40px rgba(255,255,255,.07)}
@@ -537,9 +554,9 @@
       background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.14),transparent 55%);
     }
     .service:hover .glare,.project:hover .glare,.number-card:hover .glare,.skillbox:hover .glare{opacity:1}
-    .service-num{font-size:12px;color:var(--muted);font-weight:800}
-    .service h3{font-size:25px;letter-spacing:-.03em;margin-top:82px;font-weight:900}
-    .service p{color:var(--muted);font-size:13px;margin-top:8px;font-weight:400;transition:color .25s}
+    .service-num{font-size:0.75rem;color:var(--muted);font-weight:800}
+    .service h3{font-size:1.5625rem;letter-spacing:-.03em;margin-top:82px;font-weight:900}
+    .service p{color:var(--muted);font-size:0.8125rem;margin-top:8px;font-weight:400;transition:color .25s}
     .service:hover p{color:var(--soft)}
     .service-shape{
       position:absolute;right:-25px;top:-35px;width:130px;height:130px;border-radius:35%;
@@ -565,7 +582,7 @@
     .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;perspective:1400px}
     .project{
       min-height:390px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
-      background:var(--bg);position:relative;isolation:isolate;transform-style:preserve-3d;will-change:transform;
+      background:var(--bg);position:relative;isolation:isolate;transform-style:preserve-3d;
       transition:border-color .35s,box-shadow .35s;cursor:pointer;
     }
     a.project{display:block;color:inherit;text-decoration:none}
@@ -616,14 +633,14 @@
     .project.top5 .project-year{color:#3D3D3D;text-shadow:0 1px 0 rgba(255,255,255,.3)}
     .project-info{position:absolute;left:28px;right:28px;bottom:25px;z-index:2}
     .project-tag{font-size:.75rem;color:#D6D6D6;text-transform:uppercase;letter-spacing:.16em;font-weight:800}
-    .project h3{font-size:32px;letter-spacing:-.04em;margin-top:6px;font-weight:900;transition:transform .4s}
+    .project h3{font-size:2rem;letter-spacing:-.04em;margin-top:6px;font-weight:900;transition:transform .4s}
     .project:hover h3{transform:translateX(8px)}
-    .project p{font-size:12px;color:#A0A0A0;margin-top:5px;font-weight:400;transition:color .25s}
+    .project p{font-size:0.75rem;color:#A0A0A0;margin-top:5px;font-weight:400;transition:color .25s}
     .project:hover p{color:var(--soft)}
     .project-year{position:absolute;right:28px;top:26px;z-index:3;color:#A0A0A0;font-size:.75rem;font-weight:800}
     .project-arrow{
       position:absolute;right:26px;bottom:22px;z-index:3;width:44px;height:44px;border-radius:50%;
-      border:1px solid var(--line);display:grid;place-items:center;font-size:16px;color:var(--soft);
+      border:1px solid var(--line);display:grid;place-items:center;font-size:1rem;color:var(--soft);
       opacity:0;transform:translate(-10px,10px);transition:opacity .35s,transform .35s,background .35s,color .35s;
     }
     .project:hover .project-arrow{opacity:1;transform:translate(0,0);background:var(--accent);color:var(--bg);border-color:var(--accent)}
@@ -659,7 +676,7 @@
       position:relative;
       z-index:2;
       font-family: "Nunito", sans-serif;
-      font-size: 12px;
+      font-size: 0.75rem;
       color: var(--muted);
       letter-spacing: .12em;
       font-weight:800;
@@ -888,7 +905,7 @@
 
     .impact-portrait-name {
       display: block;
-      font-size: 18px;
+      font-size: 1.125rem;
       font-weight: 900;
       letter-spacing: -.02em;
       line-height: 1.1;
@@ -898,7 +915,7 @@
       display: block;
       margin-top: 4px;
       color: rgba(245, 245, 245, .7);
-      font-size: .6875rem;
+      font-size: .75rem;
       font-weight: 700;
       letter-spacing: .15em;
       text-transform: uppercase;
@@ -910,7 +927,7 @@
       gap: 6px;
       flex-shrink: 0;
       color: rgba(245, 245, 245, .72);
-      font-size: .6875rem;
+      font-size: .75rem;
       font-weight: 800;
       letter-spacing: .12em;
       text-transform: uppercase;
@@ -979,7 +996,7 @@
       }
 
       .impact-layout .impact-line p {
-        font-size: 22px;
+        font-size: 1.375rem;
       }
 
       .impact-portrait-card {
@@ -993,7 +1010,7 @@
       }
 
       .impact-portrait-name {
-        font-size: 16px;
+        font-size: 1rem;
       }
 
       .impact-footer {
@@ -1005,7 +1022,7 @@
     /* ---------- Experience carousel ---------- */
     .experience-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 0}
     .experience-count{margin-right:4px;color:var(--muted);font-size:.75rem;font-weight:800;letter-spacing:.12em}
-    .experience-control{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);font-size:20px;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+    .experience-control{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);font-size:1.25rem;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
     .experience-control:hover{background:var(--accent);border-color:var(--accent);color:var(--bg);transform:translateY(-2px)}
     .experience-control:active{transform:scale(.92);transition-duration:.1s}
     .experience-control:focus-visible,.job:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -1024,9 +1041,9 @@
     .job.is-active{opacity:1;transform:scale(1);border-color:rgba(255,255,255,.48);box-shadow:0 24px 55px rgba(0,0,0,.28),0 0 36px rgba(255,255,255,.08)}
     .job:hover{border-color:rgba(255,255,255,.32)}
     .job-date{grid-column:1/-1;font-size:.75rem;color:var(--accent);font-weight:800;letter-spacing:.16em}
-    .job-company{font-size:12px;color:var(--muted);font-weight:700}
+    .job-company{font-size:0.75rem;color:var(--muted);font-weight:700}
     .job h3{font-size:clamp(25px,3vw,38px);letter-spacing:-.03em;font-weight:900;margin-top:6px}
-    .job ul{margin-top:16px;padding-left:18px;color:var(--muted);font-size:13px;font-weight:400;max-width:620px;transition:color .25s}
+    .job ul{margin-top:16px;padding-left:18px;color:var(--muted);font-size:0.8125rem;font-weight:400;max-width:620px;transition:color .25s}
     .job:hover ul{color:var(--soft)}
     .job li+li{margin-top:7px}
     .job li::marker{color:var(--accent)}
@@ -1035,12 +1052,12 @@
     .numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;perspective:1400px}
     .number-card{
       padding:34px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
-      position:relative;overflow:hidden;transform-style:preserve-3d;will-change:transform;
+      position:relative;overflow:hidden;transform-style:preserve-3d;
       transition:border-color .35s,box-shadow .35s;
     }
     .number-card:hover{border-color:rgba(255,255,255,.36);box-shadow:0 24px 50px rgba(0,0,0,.35),0 0 28px rgba(255,255,255,.06)}
-    .number{font-size:55px;letter-spacing:-.05em;font-weight:900;background:linear-gradient(120deg,#FFFFFF 30%,#858585);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .number-card p{color:var(--muted);font-size:13px;margin-top:5px;font-weight:400;transition:color .25s}
+    .number{font-size:3.4375rem;letter-spacing:-.05em;font-weight:900;background:linear-gradient(120deg,#FFFFFF 30%,#858585);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .number-card p{color:var(--muted);font-size:0.8125rem;margin-top:5px;font-weight:400;transition:color .25s}
     .number-card:hover p{color:var(--soft)}
 
     /* ---------- Process ---------- */
@@ -1056,12 +1073,12 @@
     .step:hover{border-color:rgba(255,255,255,.34);background:var(--panel2)}
     .step-num{
       position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
-      background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:900;color:var(--text);
+      background:var(--bg);border:1px solid var(--line);font-size:0.75rem;font-weight:900;color:var(--text);
       transition:background .35s,color .35s,border-color .35s;
     }
     .step:hover .step-num{background:var(--accent);color:var(--bg);border-color:var(--accent)}
-    .step h3{margin-top:40px;font-size:22px;font-weight:900;letter-spacing:-.03em}
-    .step p{margin-top:8px;color:var(--muted);font-size:13px}
+    .step h3{margin-top:40px;font-size:1.375rem;font-weight:900;letter-spacing:-.03em}
+    .step p{margin-top:8px;color:var(--muted);font-size:0.8125rem}
     .step ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:6px}
     .step li{padding:5px 9px;border:1px solid var(--line);border-radius:999px;font-size:.75rem;font-weight:700;color:var(--soft);letter-spacing:.04em}
     @media(max-width:1000px){.process{grid-template-columns:repeat(2,1fr)}.process:before{display:none}}
@@ -1087,7 +1104,7 @@
     .reel-shot img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1);transition:filter .6s,transform .8s cubic-bezier(.22,1,.36,1)}
     .reel-card:hover .reel-shot img{filter:none;transform:scale(1.08)}
     .reel-meta{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}
-    .reel-meta h3{font-size:16px;font-weight:900;letter-spacing:-.02em}
+    .reel-meta h3{font-size:1rem;font-weight:900;letter-spacing:-.02em}
     .reel-meta span{font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:color .3s}
     .reel-card:hover .reel-meta span{color:var(--text)}
     .reel-cta{display:flex;justify-content:center;margin-top:30px}
@@ -1116,28 +1133,30 @@
       -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 28px 60px rgba(0,0,0,.55);
       opacity:0;visibility:hidden;pointer-events:none;
       transform:translateX(calc(-50% + var(--dx,0px))) translateY(10px) scale(.95);
+      /* grow out of the face that opened it: origin sits on the trigger, not the card centre */
+      transform-origin:calc(50% - var(--dx,0px)) 100%;
       transition:opacity .3s,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .3s;
     }
     .face-card:before{content:"";position:absolute;left:0;right:0;bottom:-24px;height:24px}
-    .face.below .face-card{bottom:auto;top:calc(100% + 16px);transform:translateX(calc(-50% + var(--dx,0px))) translateY(-10px) scale(.95)}
+    .face.below .face-card{transform-origin:calc(50% - var(--dx,0px)) 0;bottom:auto;top:calc(100% + 16px);transform:translateX(calc(-50% + var(--dx,0px))) translateY(-10px) scale(.95)}
     .face.below .face-card:before{bottom:auto;top:-24px}
     .face:hover .face-card,.face.open .face-card,.face-btn:focus-visible + .face-card{
       opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s;
       transform:translateX(calc(-50% + var(--dx,0px))) translateY(0) scale(1);
     }
-    .stars{display:inline-flex;align-items:center;gap:6px;color:var(--text);letter-spacing:.14em;font-size:14px}
+    .stars{display:inline-flex;align-items:center;gap:6px;color:var(--text);letter-spacing:.14em;font-size:0.875rem}
     .face-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
     .face-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--text);font-weight:900;letter-spacing:.02em;margin-top:14px}
-    .face-flag{font-size:13px}
+    .face-flag{font-size:0.8125rem}
     .face-geo{color:var(--muted);font-size:.6875rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-    .face-card p{margin-top:10px;color:var(--soft);font-size:14px;line-height:1.6;font-weight:500}
+    .face-card p{margin-top:10px;color:var(--soft);font-size:0.875rem;line-height:1.6;font-weight:500}
     .face-card small{display:flex;align-items:center;gap:7px;margin-top:12px;color:var(--muted);font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
     .name-hl{background:linear-gradient(120deg,#fff,#cfcfcf);color:#0C0C0C;padding:1px 7px;border-radius:6px;font-weight:900}
     .face-name{color:var(--text);font-weight:900;letter-spacing:.02em}
     .face-geo{color:var(--muted);font-size:.6875rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
     .face-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
     .face-chips span{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:.75rem;font-weight:800;letter-spacing:.04em;color:var(--soft)}
-    .reviews-note{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;font-weight:600}
+    .reviews-note{text-align:center;color:var(--muted);font-size:0.75rem;margin-top:34px;font-weight:600}
     @media(max-width:560px){.faces{gap:26px 18px}.face-btn{width:76px;height:76px}}
     @media(prefers-reduced-motion:reduce){.face{animation:none}.face-card,.face-btn{transition:none}}
 
@@ -1145,11 +1164,11 @@
     .skills{display:grid;grid-template-columns:1fr 1fr;gap:14px;perspective:1400px}
     .skillbox{
       border:1px solid var(--line);border-radius:var(--radius);padding:30px;background:var(--panel);
-      position:relative;overflow:hidden;transform-style:preserve-3d;will-change:transform;
+      position:relative;overflow:hidden;transform-style:preserve-3d;
       transition:border-color .35s,box-shadow .35s;
     }
     .skillbox:hover{border-color:rgba(255,255,255,.34);box-shadow:0 24px 50px rgba(0,0,0,.35),0 0 28px rgba(255,255,255,.06)}
-    .skillbox h3{margin-bottom:18px;font-weight:900;font-size:19px}
+    .skillbox h3{margin-bottom:18px;font-weight:900;font-size:1.1875rem}
     .chips{display:flex;flex-wrap:wrap;gap:8px}
     .chip{
       padding:8px 11px;border:1px solid var(--line);border-radius:999px;color:#D6D6D6;font-size:.75rem;
@@ -1190,7 +1209,7 @@
     .marquee{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;white-space:nowrap}
     .marquee-track{display:flex;width:max-content;animation:marquee 26s linear infinite;will-change:transform}
     .marquee-group{display:flex;flex-shrink:0;gap:48px;padding-right:48px}
-    .marquee span{font-size:15px;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+    .marquee span{font-size:0.9375rem;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
     .marquee span i{color:var(--accent);font-style:normal;margin-right:48px}
     @keyframes marquee{to{transform:translateX(-50%)}}
 
@@ -1213,14 +1232,14 @@
       .wrap{width:min(calc(100% - 28px),var(--max))}
       .nav{width:calc(100% - 20px)}
       .hero{padding-top:130px}
-      .hero-copy{font-size:15px}
+      .hero-copy{font-size:0.9375rem}
       .meta-row{gap:18px;flex-wrap:wrap}
       .experience-controls{margin:4px 0 0}
         .timeline-track{gap:12px;padding:18px 4px 24px}
       .job{flex-basis:88vw;min-height:320px;padding:25px 22px;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;gap:15px}
       .job-date{grid-column:1}
       .job-role{grid-column:1;grid-row:3;justify-self:start}
-      .job ul{font-size:12px}
+      .job ul{font-size:0.75rem}
       .ux3d-stage{height:330px}
       .ux3d-word{font-size:92px}
       .ux3d-word.ux{left:8%}
@@ -1291,12 +1310,15 @@
     .mobile-menu.open {
       transform: translateX(0);
     }
+    /* swipe-to-close: while a finger or spring owns the drawer, CSS transitions step aside */
+    .mobile-menu { touch-action: pan-y; }
+    .mobile-menu.is-dragging, .mobile-menu-backdrop.is-dragging { transition: none !important; }
     .mobile-menu-close {
       position: absolute;
       top: 18px;
       right: 20px;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.06);
@@ -1304,7 +1326,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 1.25rem;
       line-height: 1;
       z-index: 60;
       transition: background 0.3s, border-color 0.3s, color 0.3s;
@@ -1323,7 +1345,7 @@
     }
     .mobile-menu-links a {
       color: var(--muted);
-      font-size: 17px;
+      font-size: 1.0625rem;
       font-weight: 600;
       padding: 14px 0;
       width: 100%;
@@ -1347,7 +1369,7 @@
       background: var(--accent);
       color: var(--bg);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 0.8125rem;
       text-decoration: none;
       transition: background 0.3s, color 0.3s, transform 0.3s;
     }
@@ -1386,7 +1408,7 @@
     @media (max-width: 768px) {
       .hero { padding: 130px 0 80px; }
       h1 { font-size: clamp(40px, 10vw, 72px); }
-      .hero-copy { font-size: 16px; }
+      .hero-copy { font-size: 1rem; }
       .hero-actions { flex-direction: column; align-items: flex-start; }
       .hero-actions .btn { width: fit-content; }
       .meta-row { gap: 18px; flex-wrap: wrap; }
@@ -1396,7 +1418,7 @@
       .impact-portrait { position: static; top: auto; order: -1; width: min(100%, 420px); margin: 0 auto; }
       .impact-line { grid-template-columns: 45px 1fr; gap: 16px; padding: 24px 14px; margin: 0 -14px; }
       .impact-line:is(:hover,:focus-visible,.is-hovered) { padding-left: 20px; padding-right: 20px; }
-      .impact-layout .impact-line p { font-size: 22px; }
+      .impact-layout .impact-line p { font-size: 1.375rem; }
       .process { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .skills { gap: 12px; }
       .contact { padding: 36px; min-height: auto; }
@@ -1414,7 +1436,7 @@
       .section-head h2 { font-size: clamp(30px, 8vw, 48px); }
       .contact { padding: 30px; }
       .contact-orbit { display: none; }
-      .numbers .number { font-size: 44px; }
+      .numbers .number { font-size: 2.75rem; }
       .reel-card { width: 260px; }
     }
 
@@ -1422,13 +1444,13 @@
       .wrap { width: min(calc(100% - 28px), var(--max)); }
       .nav { width: calc(100% - 20px); }
       .hero { padding-top: 120px; }
-      .hero-copy { font-size: 15px; }
+      .hero-copy { font-size: 0.9375rem; }
       .meta-row { gap: 18px; flex-wrap: wrap; }
       .timeline-track { gap: 12px; padding: 18px 4px 24px; }
       .job { flex-basis: 88vw; min-height: 320px; padding: 25px 22px; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: 15px; }
       .job-date { grid-column: 1; }
       .job-role { grid-column: 1; grid-row: 3; justify-self: start; }
-      .job ul { font-size: 12px; }
+      .job ul { font-size: 0.75rem; }
       .ux3d-stage { height: 330px; }
       .ux3d-word { font-size: 92px; }
       .ux3d-word.ux { left: 8%; }
@@ -1445,7 +1467,7 @@
       .project { min-height: 340px; }
       .contact { padding: 30px; }
       .impact-portrait { width: min(100%, 340px); }
-      .impact-line p { font-size: 20px; }
+      .impact-line p { font-size: 1.25rem; }
       .process { grid-template-columns: 1fr; }
       .process h3 { margin-top: 24px; }
       .reel-card { width: 260px; }
@@ -1456,13 +1478,13 @@
     @media (max-width: 480px) {
       .hero { padding: 110px 0 70px; }
       h1 { font-size: clamp(34px, 12vw, 56px); }
-      .hero-copy { font-size: 14px; }
+      .hero-copy { font-size: 0.875rem; }
       .hero-actions .btn { width: 100%; text-align: center; }
       .meta-row { flex-direction: column; gap: 10px; align-items: flex-start; }
       .meta-row > div { width: 100%; }
       .impact-line { grid-template-columns: 40px 1fr; gap: 12px; padding: 20px 12px; margin: 0 -12px; }
       .impact-number { font-size:.75rem; }
-      .impact-layout .impact-line p { font-size: 18px; }
+      .impact-layout .impact-line p { font-size: 1.125rem; }
       .impact-portrait { width: min(100%, 300px); }
       .impact-portrait-card { border-radius: 20px; }
       .contact h2 { font-size: clamp(24px, 8vw, 34px); }
@@ -1470,10 +1492,10 @@
       .section-head h2 { font-size: clamp(26px, 9vw, 40px); }
       .process { gap: 10px; }
       .step { padding: 24px; }
-      .step h3 { font-size: 20px; margin-top: 28px; }
+      .step h3 { font-size: 1.25rem; margin-top: 28px; }
       .skills { gap: 10px; }
       .skillbox { padding: 24px; }
-      .skillbox h3 { font-size: 18px; margin-bottom: 14px; }
+      .skillbox h3 { font-size: 1.125rem; margin-bottom: 14px; }
       .reel-card { width: 220px; }
       .reel-card:nth-child(even) { margin-top: 18px; }
       .face-btn { width: 68px; height: 68px; }
@@ -1533,6 +1555,7 @@
 </head>
 
 <body class="is-loading">
+  <a class="skip-link" href="#main" target="_self">Skip to content</a>
   <!-- Interactive starfield background -->
   <canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
 
@@ -1722,7 +1745,7 @@
   <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" aria-hidden="true"></div>
 
   <div id="smooth-wrapper">
-    <main>
+    <main id="main" tabindex="-1">
       <section class="hero" id="hero">
         <div class="hero-orbit" aria-hidden="true">
           <div class="orbit-ring" style="--dur: 96s; --d: -30s">
@@ -1939,8 +1962,8 @@
 
             <aside class="impact-portrait reveal from-right">
               <figure class="impact-portrait-card" tabindex="0" role="img" aria-label="Portrait of Sahil Sowad, UX/UI and product designer. Hover, focus, or tap to reveal the color portrait.">
-                <img class="dp-base" src="DP B.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-                <img class="dp-color" src="Dp.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                <img class="dp-base" src="DP B.webp" width="960" height="1088" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+                <img class="dp-color" src="Dp.webp" width="960" height="1088" alt="" aria-hidden="true" loading="lazy" decoding="async" />
                 <div class="impact-portrait-meta">
                   <div>
                     <span class="impact-portrait-name">Sahil Sowad</span>
@@ -1989,8 +2012,8 @@
           <div class="projects">
             <a class="project large reveal scale-in" href="https://play.google.com/store/apps/details?id=com.valr.valr&pcampaignid=web_share" target="_blank" rel="noreferrer" data-tilt>
               <div class="project-bg">
-                <img class="top5-shot" src="VALRPRO B.webp" alt="Valr Pro v2 app interface in black and white" loading="lazy" decoding="async">
-                <img class="top5-shot top5-shot--color" src="VALRPRO.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="top5-shot" src="VALRPRO B.webp" width="1400" height="788" alt="Valr Pro v2 app interface in black and white" loading="lazy" decoding="async">
+                <img class="top5-shot top5-shot--color" src="VALRPRO.webp" width="1400" height="788" alt="" aria-hidden="true" loading="lazy" decoding="async">
               </div>
               <span class="project-year">2026</span>
               <div class="project-info">
@@ -2004,8 +2027,8 @@
 
             <a class="project reveal scale-in d1" href="https://www.cleftinject.org/" target="_blank" rel="noreferrer" data-tilt>
               <div class="project-bg">
-                <img class="top5-shot" src="CleftInject B.webp" alt="CleftInject web interface in black and white" loading="lazy" decoding="async">
-                <img class="top5-shot top5-shot--color" src="CleftInject.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="top5-shot" src="CleftInject B.webp" width="1400" height="788" alt="CleftInject web interface in black and white" loading="lazy" decoding="async">
+                <img class="top5-shot top5-shot--color" src="CleftInject.webp" width="1400" height="788" alt="" aria-hidden="true" loading="lazy" decoding="async">
               </div>
               <span class="project-year">2025</span>
               <div class="project-info">
@@ -2019,8 +2042,8 @@
 
             <a class="project top5 reveal scale-in d2" href="https://top5app.fr/" target="_blank" rel="noreferrer" data-tilt>
               <div class="project-bg">
-                <img class="top5-shot" src="Top5 black.webp" alt="Top 5 app interface overview in black and white" loading="lazy" decoding="async">
-                <img class="top5-shot top5-shot--color" src="Top5.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="top5-shot" src="Top5 black.webp" width="1400" height="1095" alt="Top 5 app interface overview in black and white" loading="lazy" decoding="async">
+                <img class="top5-shot top5-shot--color" src="Top5.webp" width="1400" height="1095" alt="" aria-hidden="true" loading="lazy" decoding="async">
               </div>
               <span class="project-year">2025</span>
               <div class="project-info">
@@ -2034,8 +2057,8 @@
 
             <a class="project reveal scale-in d1" href="https://www.d05eng.com/" target="_blank" rel="noreferrer" data-tilt>
               <div class="project-bg">
-                <img class="top5-shot" src="D05 B.webp" alt="D05 web experience in black and white" loading="lazy" decoding="async">
-                <img class="top5-shot top5-shot--color" src="D05.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="top5-shot" src="D05 B.webp" width="1400" height="788" alt="D05 web experience in black and white" loading="lazy" decoding="async">
+                <img class="top5-shot top5-shot--color" src="D05.webp" width="1400" height="788" alt="" aria-hidden="true" loading="lazy" decoding="async">
               </div>
               <span class="project-year">2025</span>
               <div class="project-info">
@@ -2049,8 +2072,8 @@
 
             <a class="project reveal scale-in d2" href="https://contentintegritypro.com/" target="_blank" rel="noreferrer" data-tilt>
               <div class="project-bg">
-                <img class="top5-shot" src="Content B.webp" alt="Content Pro web interface in black and white" loading="lazy" decoding="async">
-                <img class="top5-shot top5-shot--color" src="Content.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                <img class="top5-shot" src="Content B.webp" width="1400" height="788" alt="Content Pro web interface in black and white" loading="lazy" decoding="async">
+                <img class="top5-shot top5-shot--color" src="Content.webp" width="1400" height="788" alt="" aria-hidden="true" loading="lazy" decoding="async">
               </div>
               <span class="project-year">2025</span>
               <div class="project-info">
@@ -2090,32 +2113,32 @@
         </div>
         <div class="reel reveal" aria-label="Behance design showcase">
           <div class="reel-track">
-            <a class="reel-card" href="https://www.behance.net/gallery/254313769/Portfolio-Website-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/portfolio-website.jpg" alt="Portfolio Website Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Portfolio Website Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254310197/Service-Website-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/service-website.jpg" alt="Service Website Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Service Website Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254309391/Exploring-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/exploring-app.jpg" alt="Exploring App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Exploring App Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/225357675/UX-Case-Study-Streemo" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/streemo.jpg" alt="UX Case Study - Streemo" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>UX Case Study - Streemo</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254345893/Saas-Dashboard-Ui" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/saas-dashboard.jpg" alt="Saas Dashboard Ui" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Saas Dashboard Ui</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/226641797/Ux-Case-Study-Stayvia" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/stayvia.jpg" alt="Ux Case Study - Stayvia" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Ux Case Study - Stayvia</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254964705/Doctor-Consultation-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/doctor-consultation.jpg" alt="Doctor Consultation App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Doctor Consultation App Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254222419/SWIMSTARTS-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/swimstarts.jpg" alt="SWIMSTARTS App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>SWIMSTARTS App Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254309469/Saloon-Appoinment-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/saloon-appointment.jpg" alt="Saloon Appoinment App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Saloon Appoinment App Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/239739021/App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/app-design.jpg" alt="App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>App Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/230099023/Ux-case-study-Greenify" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/greenify.jpg" alt="Ux case study - Greenify" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Ux case study - Greenify</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/254346735/Prototyping-Flex" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/prototyping-flex.jpg" alt="Prototyping Flex" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Prototyping Flex</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/240996213/Web-Dashboard-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/web-dashboard.jpg" alt="Web Dashboard Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Web Dashboard Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/241090125/App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/app-design-2.jpg" alt="App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>App Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/232179511/Website-Ui-Text-Humanizer-Pro" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/text-humanizer-pro.jpg" alt="Website Ui - Text Humanizer Pro" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Website Ui - Text Humanizer Pro</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/216166053/Web-Landing-Page" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/web-landing-page.jpg" alt="Web Landing Page" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Web Landing Page</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/230560862/Admin-Dashboard-UI" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/admin-dashboard.jpg" alt="Admin Dashboard UI" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Admin Dashboard UI</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/219131211/Landing-Page-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/landing-page-design.jpg" alt="Landing Page Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Landing Page Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/229078681/Dashboard-UI" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/dashboard-ui.jpg" alt="Dashboard UI" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Dashboard UI</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/219412881/Cart-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/cart-design.jpg" alt="Cart Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Cart Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/215216043/Landing-page-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/landing-page-design-2.jpg" alt="Landing page Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Landing page Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/208011325/Logo-and-Business-card-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/logo-business-card.jpg" alt="Logo and Business card Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Logo and Business card Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/214790373/Web-Login-Page-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/web-login-page.jpg" alt="Web Login Page Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Web Login Page Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/208015521/Logo-and-Business-Card-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/logo-business-card-2.jpg" alt="Logo and Business Card Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Logo and Business Card Design</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/205732067/Product-Manipulation" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/product-manipulation.jpg" alt="Product Manipulation" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Product Manipulation</h3><span>Behance ↗</span></div></a>
-            <a class="reel-card" href="https://www.behance.net/gallery/205731807/Social-media-post-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/social-media-post.jpg" alt="Social media post Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Social media post Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254313769/Portfolio-Website-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/portfolio-website.jpg" width="404" height="316" alt="Portfolio Website Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Portfolio Website Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254310197/Service-Website-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/service-website.jpg" width="404" height="316" alt="Service Website Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Service Website Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254309391/Exploring-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/exploring-app.jpg" width="404" height="316" alt="Exploring App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Exploring App Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/225357675/UX-Case-Study-Streemo" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/streemo.jpg" width="404" height="316" alt="UX Case Study - Streemo" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>UX Case Study - Streemo</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254345893/Saas-Dashboard-Ui" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/saas-dashboard.jpg" width="404" height="316" alt="Saas Dashboard Ui" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Saas Dashboard Ui</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/226641797/Ux-Case-Study-Stayvia" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/stayvia.jpg" width="404" height="316" alt="Ux Case Study - Stayvia" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Ux Case Study - Stayvia</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254964705/Doctor-Consultation-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/doctor-consultation.jpg" width="404" height="316" alt="Doctor Consultation App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Doctor Consultation App Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254222419/SWIMSTARTS-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/swimstarts.jpg" width="404" height="316" alt="SWIMSTARTS App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>SWIMSTARTS App Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254309469/Saloon-Appoinment-App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/saloon-appointment.jpg" width="404" height="316" alt="Saloon Appoinment App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Saloon Appoinment App Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/239739021/App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/app-design.jpg" width="404" height="316" alt="App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>App Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/230099023/Ux-case-study-Greenify" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/greenify.jpg" width="404" height="316" alt="Ux case study - Greenify" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Ux case study - Greenify</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/254346735/Prototyping-Flex" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/prototyping-flex.jpg" width="404" height="316" alt="Prototyping Flex" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Prototyping Flex</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/240996213/Web-Dashboard-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/web-dashboard.jpg" width="404" height="316" alt="Web Dashboard Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Web Dashboard Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/241090125/App-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/app-design-2.jpg" width="404" height="316" alt="App Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>App Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/232179511/Website-Ui-Text-Humanizer-Pro" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/text-humanizer-pro.jpg" width="404" height="316" alt="Website Ui - Text Humanizer Pro" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Website Ui - Text Humanizer Pro</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/216166053/Web-Landing-Page" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/web-landing-page.jpg" width="404" height="316" alt="Web Landing Page" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Web Landing Page</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/230560862/Admin-Dashboard-UI" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/admin-dashboard.jpg" width="404" height="316" alt="Admin Dashboard UI" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Admin Dashboard UI</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/219131211/Landing-Page-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/landing-page-design.jpg" width="404" height="316" alt="Landing Page Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Landing Page Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/229078681/Dashboard-UI" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/dashboard-ui.jpg" width="404" height="316" alt="Dashboard UI" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Dashboard UI</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/219412881/Cart-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/cart-design.jpg" width="404" height="316" alt="Cart Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Cart Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/215216043/Landing-page-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/landing-page-design-2.jpg" width="404" height="316" alt="Landing page Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Landing page Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/208011325/Logo-and-Business-card-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/logo-business-card.jpg" width="404" height="316" alt="Logo and Business card Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Logo and Business card Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/214790373/Web-Login-Page-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/web-login-page.jpg" width="404" height="316" alt="Web Login Page Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Web Login Page Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/208015521/Logo-and-Business-Card-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/logo-business-card-2.jpg" width="404" height="316" alt="Logo and Business Card Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Logo and Business Card Design</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/205732067/Product-Manipulation" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/product-manipulation.jpg" width="404" height="316" alt="Product Manipulation" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Product Manipulation</h3><span>Behance ↗</span></div></a>
+            <a class="reel-card" href="https://www.behance.net/gallery/205731807/Social-media-post-Design" target="_blank" rel="noreferrer"><div class="reel-shot"><img src="behance/social-media-post.jpg" width="404" height="316" alt="Social media post Design" loading="lazy" decoding="async"></div><div class="reel-meta"><h3>Social media post Design</h3><span>Behance ↗</span></div></a>
           </div>
         </div>
         <div class="wrap reel-cta reveal"><a class="btn" href="https://www.behance.net/sahilkhancit" target="_blank" rel="noreferrer" data-magnetic>See everything on Behance ↗</a></div>
@@ -2327,7 +2350,7 @@
       var lenis = null;
       if (!prefersReduced && typeof Lenis !== 'undefined') {
         lenis = new Lenis({
-          duration: 1.2,
+          duration: 0.85,   // was 1.2 — shorter settle = less perceived input latency
           easing: function(t) {
             return Math.min(1, 1.001 - Math.pow(2, -10 * t));
           },
@@ -2442,7 +2465,7 @@
 
       // Header links (the mobile drawer handles its own links so it can close first)
       document.querySelectorAll('a[href^="#"]').forEach(function(a){
-        if (a.closest('.mobile-menu')) return;
+        if (a.closest('.mobile-menu') || a.classList.contains('skip-link')) return; // skip link: native jump so focus moves to <main>
         a.addEventListener('click', function(e){
           var href = a.getAttribute('href');
           if (href && scrollToHash(href)) e.preventDefault();
@@ -2676,7 +2699,92 @@
         var mobileMenuLinks = document.querySelectorAll('.mobile-menu-links a');
         var isOpen = false;
 
+        /* ---- Swipe-left-to-close: 1:1 follow, momentum projection, velocity-aware spring ---- */
+        var drag = null, dragged = false, samples = [];
+        var drawerX = 0, drawerV = 0, drawerTarget = 0, drawerW = 0, drawerRaf = 0, drawerLast = 0;
+        var DRAWER_RESPONSE = .34;
+        function setDrawerX(x){
+          drawerX = x;
+          mobileMenu.style.transform = 'translateX(' + x + 'px)';
+          mobileMenuBackdrop.style.opacity = Math.max(0, Math.min(1, 1 + x / drawerW));   // scrim fades with the drawer
+        }
+        function clearDrawerDrag(){
+          if(drawerRaf){ cancelAnimationFrame(drawerRaf); drawerRaf = 0; }
+          mobileMenu.style.transform = '';
+          mobileMenuBackdrop.style.opacity = '';
+          mobileMenu.classList.remove('is-dragging');
+          mobileMenuBackdrop.classList.remove('is-dragging');
+        }
+        function finishDrawer(){
+          drawerRaf = 0;
+          var closing = drawerTarget < 0;
+          clearDrawerDrag();                       // same frame as closeMenu(): -Wpx === -100%, so no visible step
+          if(closing && isOpen) closeMenu();
+        }
+        function drawerStep(now){
+          var dt = Math.min((now - drawerLast) / 1000, 1 / 30); drawerLast = now;
+          var w = 2 * Math.PI / DRAWER_RESPONSE, k = w * w, c = 2 * w;
+          var n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, x = drawerX;
+          for(var i = 0; i < n; i++){ drawerV += (-k * (x - drawerTarget) - c * drawerV) * h; x += drawerV * h; }
+          setDrawerX(x);
+          if(Math.abs(x - drawerTarget) < .5 && Math.abs(drawerV) < 5){ setDrawerX(drawerTarget); finishDrawer(); return; }
+          drawerRaf = requestAnimationFrame(drawerStep);
+        }
+        function settleDrawer(target, velocity){
+          drawerTarget = target;
+          if(prefersReduced){ setDrawerX(target); finishDrawer(); return; }
+          drawerV = velocity || 0;
+          if(!drawerRaf){ drawerLast = performance.now(); drawerRaf = requestAnimationFrame(drawerStep); }
+        }
+        function rubber(over, dim){ var c = .55; return (over * dim * c) / (dim + c * Math.abs(over)); }
+
+        mobileMenu.addEventListener('pointerdown', function(e){
+          if(!isOpen || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+          if(drawerRaf){ cancelAnimationFrame(drawerRaf); drawerRaf = 0; }     // catch it mid-flight, wherever it is
+          drawerW = mobileMenu.offsetWidth || 360;
+          dragged = false;
+          samples = [{x: e.clientX, t: performance.now()}];
+          drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startDrawerX: drawerX, started: false };
+        });
+        mobileMenu.addEventListener('pointermove', function(e){
+          if(!drag || e.pointerId !== drag.id) return;
+          var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+          if(!drag.started){
+            if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;                 // hysteresis
+            if(Math.abs(dy) > Math.abs(dx)){ drag = null; return; }            // vertical: let the menu scroll
+            drag.started = true;
+            mobileMenu.classList.add('is-dragging');
+            mobileMenuBackdrop.classList.add('is-dragging');
+            try{ mobileMenu.setPointerCapture(e.pointerId); }catch(_){}
+          }
+          var now = performance.now();
+          samples.push({x: e.clientX, t: now});
+          while(samples.length > 2 && now - samples[0].t > 100) samples.shift();
+          var raw = drag.startDrawerX + dx;
+          setDrawerX(raw > 0 ? rubber(raw, drawerW) : raw);                    // resist dragging past fully-open
+        });
+        function endDrawerDrag(e){
+          if(!drag || e.pointerId !== drag.id) return;
+          var d = drag; drag = null;
+          if(!d.started){
+            if(Math.abs(drawerX - drawerTarget) > .5) settleDrawer(drawerTarget, 0);   // grabbed mid-flight, never dragged: resume
+            return;
+          }
+          dragged = true;
+          try{ mobileMenu.releasePointerCapture(e.pointerId); }catch(_){}
+          var first = samples[0], last = samples[samples.length - 1];
+          var v = performance.now() - last.t > 80 ? 0 : ((last.x - first.x) / Math.max(last.t - first.t, 1)) * 1000;   // px/s, + is rightward
+          var projected = drawerX + (v / 1000) * .998 / (1 - .998);            // where the flick will come to rest
+          settleDrawer(projected < -drawerW * .5 ? -drawerW : 0, v);           // close if it is headed past halfway, else spring back
+        }
+        mobileMenu.addEventListener('pointerup', endDrawerDrag);
+        mobileMenu.addEventListener('pointercancel', endDrawerDrag);
+        mobileMenu.addEventListener('click', function(e){                      // a drag must not activate the link under the finger
+          if(dragged){ dragged = false; e.preventDefault(); e.stopPropagation(); }
+        }, true);
+
         function openMenu(){
+          clearDrawerDrag(); drawerX = 0; drawerTarget = 0;
           isOpen = true;
           navToggle.classList.add('active');
           navToggle.setAttribute('aria-expanded', 'true');
@@ -2688,6 +2796,7 @@
           if (lenis) lenis.stop();
         }
         function closeMenu(){
+          clearDrawerDrag();
           isOpen = false;
           navToggle.classList.remove('active');
           navToggle.setAttribute('aria-expanded', 'false');
@@ -2723,25 +2832,58 @@
       })();
 
       /* ============ 4. 3D tilt cards with glare ============ */
+      // Spring-driven: each axis is a critically-damped spring that always continues from its live
+      // value and velocity, so enter / leave / re-enter mid-settle never jumps or stalls. The card's
+      // rect is measured once per hover (not per move) so the rotated box can't feed back into the tilt.
       if(!prefersReduced && window.matchMedia('(hover:hover)').matches){
+        var TILT_RESPONSE = .32;
+        var tiltStale = [];
+        window.addEventListener('scroll', function(){ tiltStale.forEach(function(f){ f(); }); }, { passive: true });
         document.querySelectorAll('[data-tilt]').forEach(function(card){
-          var raf = null;
-          card.addEventListener('pointermove', function(e){
-            var r = card.getBoundingClientRect();
-            var px = (e.clientX - r.left) / r.width;
-            var py = (e.clientY - r.top) / r.height;
-            if(raf) cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(function(){
-              card.style.transition = 'transform .08s linear';
-              card.style.transform = 'rotateX(' + ((py - .5) * -10) + 'deg) rotateY(' + ((px - .5) * 12) + 'deg) translateY(-4px)';
-              card.style.setProperty('--gx', (px * 100) + '%');
-              card.style.setProperty('--gy', (py * 100) + '%');
+          var axes = { rx:{x:0,v:0,t:0}, ry:{x:0,v:0,t:0}, ty:{x:0,v:0,t:0} };
+          var keys = ['rx','ry','ty'];
+          var raf = 0, last = 0, rect = null, hovering = false;
+          tiltStale.push(function(){ rect = null; });
+
+          function paint(){
+            card.style.transform = 'rotateX(' + axes.rx.x.toFixed(3) + 'deg) rotateY(' + axes.ry.x.toFixed(3) + 'deg) translateY(' + axes.ty.x.toFixed(3) + 'px)';
+          }
+          function step(now){
+            var dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+            var w = 2 * Math.PI / TILT_RESPONSE, k = w * w, c = 2 * w;
+            var n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, moving = false;
+            keys.forEach(function(key){
+              var a = axes[key];
+              for(var i = 0; i < n; i++){ a.v += (-k * (a.x - a.t) - c * a.v) * h; a.x += a.v * h; }
+              if(Math.abs(a.x - a.t) > .01 || Math.abs(a.v) > .01) moving = true;
             });
+            if(moving){ paint(); raf = requestAnimationFrame(step); return; }
+            keys.forEach(function(key){ axes[key].x = axes[key].t; axes[key].v = 0; });
+            raf = 0;
+            if(hovering){ paint(); }
+            else { card.style.transform = ''; card.classList.remove('tilting'); }   // hand back to CSS, drop the layer
+          }
+          function wake(){
+            card.classList.add('tilting');
+            if(!raf){ last = performance.now(); raf = requestAnimationFrame(step); }
+          }
+
+          card.addEventListener('pointerenter', function(){ hovering = true; rect = null; });
+          card.addEventListener('pointermove', function(e){
+            if(!rect) rect = card.getBoundingClientRect();
+            var px = (e.clientX - rect.left) / rect.width;
+            var py = (e.clientY - rect.top) / rect.height;
+            axes.rx.t = (py - .5) * -10;
+            axes.ry.t = (px - .5) * 12;
+            axes.ty.t = -4;
+            card.style.setProperty('--gx', (px * 100) + '%');
+            card.style.setProperty('--gy', (py * 100) + '%');
+            wake();
           });
           card.addEventListener('pointerleave', function(){
-            if(raf) cancelAnimationFrame(raf);
-            card.style.transition = 'transform .6s cubic-bezier(.22,1,.36,1)';
-            card.style.transform = '';
+            hovering = false; rect = null;
+            axes.rx.t = 0; axes.ry.t = 0; axes.ty.t = 0;
+            wake();
           });
         });
       }
@@ -2767,15 +2909,24 @@
       var cursor = document.getElementById('cursor');
       var ring = document.getElementById('cursorRing');
       if(!prefersReduced && window.matchMedia('(hover:hover)').matches){
-        var cx = -100, cy = -100, rx = -100, ry = -100;
-        document.addEventListener('pointermove', function(e){ cx = e.clientX; cy = e.clientY; });
-        (function cursorLoop(){
-          rx += (cx - rx) * 0.16;
-          ry += (cy - ry) * 0.16;
-          cursor.style.transform = 'translate(' + (cx-4) + 'px,' + (cy-4) + 'px)';
-          ring.style.transform = 'translate(' + (rx - ring.offsetWidth/2) + 'px,' + (ry - ring.offsetHeight/2) + 'px)';
-          requestAnimationFrame(cursorLoop);
-        })();
+        var cx = -100, cy = -100, rx = -100, ry = -100, cursorRaf = 0, cursorLast = 0, ringSeen = false;
+        // the old 0.16-per-frame follow, expressed as a rate so it feels the same on 60 / 120 / 144 Hz
+        var RING_RATE = -Math.log(1 - .16) * 60;
+        function drawRing(){ ring.style.transform = 'translate(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px)'; }
+        function cursorStep(now){
+          var dt = Math.min((now - cursorLast) / 1000, .05); cursorLast = now;
+          var a = 1 - Math.exp(-RING_RATE * dt);
+          rx += (cx - rx) * a; ry += (cy - ry) * a;
+          drawRing();
+          if(Math.abs(cx - rx) < .1 && Math.abs(cy - ry) < .1){ rx = cx; ry = cy; drawRing(); cursorRaf = 0; return; }   // caught up: sleep
+          cursorRaf = requestAnimationFrame(cursorStep);
+        }
+        document.addEventListener('pointermove', function(e){
+          cx = e.clientX; cy = e.clientY;
+          if(!ringSeen){ ringSeen = true; rx = cx; ry = cy; }       // first sighting: no fly-in from the corner
+          cursor.style.transform = 'translate(' + (cx-4) + 'px,' + (cy-4) + 'px)';   // the dot is 1:1, set inside the event itself
+          if(!cursorRaf){ cursorLast = performance.now(); cursorRaf = requestAnimationFrame(cursorStep); }
+        });
         document.querySelectorAll('a, button, .chip, [data-tilt]').forEach(function(el){
           el.addEventListener('pointerenter', function(){ ring.classList.add('grow'); });
           el.addEventListener('pointerleave', function(){ ring.classList.remove('grow'); });
