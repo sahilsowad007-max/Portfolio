@@ -101,9 +101,18 @@
     .menu-toggle{display:none}
     @media (max-width:759px){
       nav{width:100%;justify-content:space-between;flex-wrap:wrap;border-radius:24px}
-      .menu-toggle{display:inline-flex;align-items:center;min-height:40px;padding:8px 10px;border:0;border-radius:999px;background:none;color:var(--text);font:600 .875rem Inter,system-ui,sans-serif;cursor:pointer}
+      nav{padding-left:6px}
+      .menu-toggle{display:grid;place-content:center;gap:5px;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--text);cursor:pointer;transition:transform .1s ease-out,background-color .2s}
+      .menu-toggle:active{transform:scale(.92);background:rgba(255,255,255,.1)}
+      .menu-toggle i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor;transition:translate .3s cubic-bezier(.2,.8,.2,1),rotate .3s cubic-bezier(.2,.8,.2,1),opacity .15s}
+      nav.open .menu-toggle i:nth-child(1){translate:0 7px;rotate:45deg}
+      nav.open .menu-toggle i:nth-child(2){opacity:0}
+      nav.open .menu-toggle i:nth-child(3){translate:0 -7px;rotate:-45deg}
       nav ul{display:none;order:3;width:100%;flex-direction:column;padding:4px 8px 8px 0}
-      nav.open ul{display:flex}
+      /* the list comes out of the button's corner and leaves the same way */
+      nav ul{opacity:0;translate:0 -8px;scale:.97;transform-origin:22px 0;transition:opacity .2s,translate .3s cubic-bezier(.2,.8,.2,1),scale .3s cubic-bezier(.2,.8,.2,1),display .3s allow-discrete}
+      nav.open ul{display:flex;opacity:1;translate:0 0;scale:1}
+      @starting-style{nav.open ul{opacity:0;translate:0 -8px;scale:.97}}
     }
 
     .hero{padding-top:clamp(96px,10vw,124px);padding-bottom:0;text-align:center;position:relative;overflow:hidden}
@@ -202,7 +211,7 @@
       .spine figure:hover img{border-color:var(--lblue)}
       .reviews{padding-block:10px} /* room for the lift inside the scrolling row */
     }
-    @media (prefers-reduced-motion:reduce){.card:hover,.case:hover,.spine figure:hover{transform:none}.note:hover{transform:rotate(var(--r2))}.tools i::after{transition:none}}
+    @media (prefers-reduced-motion:reduce){nav ul{translate:none!important;scale:none!important}.menu-toggle i{transition:none!important}.card:hover,.case:hover,.spine figure:hover{transform:none}.note:hover{transform:rotate(var(--r2))}.tools i::after{transition:none}}
     .lower{margin-top:var(--gap)}
     .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:clamp(24px,3vw,48px)}
 
@@ -393,7 +402,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <nav id="nav" aria-label="Main">
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i><i></i></button>
       <ul id="menu">
         <li><a href="#work">Work</a></li>
         <li><a href="#live">Live products</a></li>
@@ -714,6 +723,7 @@
     }
     toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
     nav.querySelectorAll('ul a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('pointerdown', e => { if (!nav.contains(e.target)) setMenu(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); toggle.focus(); } });
 
     const brief = document.getElementById('brief');
