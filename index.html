@@ -917,16 +917,27 @@
       const numbers = [...document.querySelectorAll('.stats dt')].map(el => ({ el, end: parseFloat(el.textContent), places: el.textContent.includes('.') ? 1 : 0 }));
       addEventListener('hero', () => {
         setTimeout(next, 8000);
-        setTimeout(() => {
-          numbers.forEach(n => { n.el.textContent = (0).toFixed(n.places) + '+'; });
+        // the numbers wait at zero until the visitor scrolls them into view
+        const show = p => numbers.forEach(n => { n.el.textContent = (n.end * (1 - Math.pow(1 - p, 3))).toFixed(n.places) + '+'; });
+        show(0);
+        const loaded = performance.now();
+        const count = () => {
           const from = performance.now();
           const step = now => {
-            const p = Math.min((now - from) / 1400, 1);
-            numbers.forEach(n => { n.el.textContent = (n.end * (1 - Math.pow(1 - p, 3))).toFixed(n.places) + '+'; });
+            const p = Math.max(0, Math.min((now - from) / 1400, 1));
+            show(p);
             if (p < 1) requestAnimationFrame(step);
           };
           requestAnimationFrame(step);
-        }, 2900);
+        };
+        const watch = () => new IntersectionObserver(([e], o) => {
+          if (!e.isIntersecting) return;
+          o.disconnect();
+          // never count before the box has faded in
+          setTimeout(count, Math.max(0, 2900 - (performance.now() - loaded)));
+        }, { threshold: .6 }).observe(document.querySelector('.stats'));
+        if (scrollY > 0) watch();
+        else addEventListener('scroll', watch, { once: true, passive: true });
       }, { once: true });
     })();
   </script>
