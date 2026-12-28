@@ -145,7 +145,16 @@
 
     .cases{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
     .case{display:flex;flex-direction:column;min-width:0;border-radius:var(--r);padding:clamp(8px,1.2vw,16px);background:var(--tint);color:#050507}
-    .case>img{width:100%;aspect-ratio:636/497;object-fit:cover;border-radius:calc(var(--r) - 8px)}
+    .case .fill{display:block;position:relative;overflow:hidden;border-radius:calc(var(--r) - 8px)}
+    .case .fill img{width:100%;aspect-ratio:636/497;object-fit:cover}
+
+    /* Black and white first; colour fills upward from the bottom */
+    img.bw{filter:grayscale(1)}
+    .spine .fill{display:block;position:relative}
+    img.tone{position:absolute;inset:0;height:100%;-webkit-mask:linear-gradient(to top,#000 82%,transparent) 50% 100%/100% 0% no-repeat;mask:linear-gradient(to top,#000 82%,transparent) 50% 100%/100% 0% no-repeat;transition:-webkit-mask-size 1.15s cubic-bezier(.22,1,.36,1),mask-size 1.15s cubic-bezier(.22,1,.36,1)}
+    .portrait:hover img.tone,.case:hover img.tone,.case:focus-visible img.tone,.spine li:hover img.tone,.spine li:focus-within img.tone{-webkit-mask-size:100% 125%;mask-size:100% 125%}
+    @media (hover:none){.lit img.tone{-webkit-mask-size:100% 125%;mask-size:100% 125%}} /* no hover on touch: fill when on screen */
+    @media (prefers-reduced-motion:reduce){img.tone{transition:none}}
     .case>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(6px,1.2vw,16px) 8px}
     .case p{color:#3c3c46;font-weight:500;font-size:.9375rem}
 
@@ -415,7 +424,7 @@
         <a class="btn" href="#work">See the work ↓</a>
         <div class="stage">
           <div class="rings" aria-hidden="true"><i style="--d:600px;--o:.45"></i><i style="--d:900px;--o:.28"></i><i style="--d:1200px;--o:.16"></i></div>
-          <div class="portrait"><img src="Dp.webp" alt="Portrait of Sahil Sowad" fetchpriority="high" /></div>
+          <div class="portrait"><img class="bw" src="Dp.webp" alt="Portrait of Sahil Sowad" fetchpriority="high" /><img class="tone" src="Dp.webp" alt="" /></div>
           <a class="orbit-card c1" href="https://www.behance.net/gallery/260561737/Hajira-Attendance-and-Payroll-System" target="_blank" rel="noopener"><img src="covers/hajira-small.webp" alt="" /><span class="chip">Hajira</span></a>
           <a class="orbit-card c2" href="https://www.behance.net/gallery/260531415/BD-Cost-Daily-Expense-Tracker-UXUI-Case-Study" target="_blank" rel="noopener"><img src="covers/bd-cost-small.webp" alt="" /><span class="chip">BD Cost</span></a>
           <a class="orbit-card c3" href="https://www.behance.net/gallery/260563899/Bebsha-Ghor-One-Dashboard-for-Every-Showroom" target="_blank" rel="noopener"><img src="covers/bebsha-ghor-small.webp" alt="" /><span class="chip">Bebsha Ghor</span></a>
@@ -443,19 +452,19 @@
         <p class="lead">Four recent case studies</p>
         <div class="grid cases">
           <a class="case" style="--tint:#dcefe6" href="https://www.behance.net/gallery/260561737/Hajira-Attendance-and-Payroll-System" target="_blank" rel="noopener">
-            <img src="covers/hajira.webp" alt="Hajira case study cover: attendance and payroll system" loading="lazy" />
+            <span class="fill"><img class="bw" src="covers/hajira.webp" alt="Hajira case study cover: attendance and payroll system" loading="lazy" /><img class="tone" src="covers/hajira.webp" alt="" loading="lazy" /></span>
             <div><div><h3>Hajira</h3><p>Attendance and payroll system</p></div><span class="btn dark">View case study ↗</span></div>
           </a>
           <a class="case" style="--tint:#dbeadf" href="https://www.behance.net/gallery/260531415/BD-Cost-Daily-Expense-Tracker-UXUI-Case-Study" target="_blank" rel="noopener">
-            <img src="covers/bd-cost.webp" alt="BD Cost case study cover: daily expense tracker app" loading="lazy" />
+            <span class="fill"><img class="bw" src="covers/bd-cost.webp" alt="BD Cost case study cover: daily expense tracker app" loading="lazy" /><img class="tone" src="covers/bd-cost.webp" alt="" loading="lazy" /></span>
             <div><div><h3>BD Cost</h3><p>Daily expense tracker app</p></div><span class="btn dark">View case study ↗</span></div>
           </a>
           <a class="case" style="--tint:#e3e8f6" href="https://www.behance.net/gallery/260563899/Bebsha-Ghor-One-Dashboard-for-Every-Showroom" target="_blank" rel="noopener">
-            <img src="covers/bebsha-ghor.webp" alt="Bebsha Ghor case study cover: one dashboard for every showroom" loading="lazy" />
+            <span class="fill"><img class="bw" src="covers/bebsha-ghor.webp" alt="Bebsha Ghor case study cover: one dashboard for every showroom" loading="lazy" /><img class="tone" src="covers/bebsha-ghor.webp" alt="" loading="lazy" /></span>
             <div><div><h3>Bebsha Ghor</h3><p>One dashboard for every showroom</p></div><span class="btn dark">View case study ↗</span></div>
           </a>
           <a class="case" style="--tint:#f6e7da" href="https://www.behance.net/gallery/260526143/Pos-Behance-case-study" target="_blank" rel="noopener">
-            <img src="covers/pos.webp" alt="POS case study cover: point of sale dashboard" loading="lazy" />
+            <span class="fill"><img class="bw" src="covers/pos.webp" alt="POS case study cover: point of sale dashboard" loading="lazy" /><img class="tone" src="covers/pos.webp" alt="" loading="lazy" /></span>
             <div><div><h3>POS</h3><p>Point of sale dashboard</p></div><span class="btn dark">View case study ↗</span></div>
           </a>
         </div>
@@ -488,11 +497,11 @@
         <h2>Live products, real users.</h2>
         <p class="lead">Products you can open today.</p>
         <ol class="spine">
-          <li><figure><img src="VALRPRO.webp" alt="Valr Pro app screens" loading="lazy" /></figure><div class="info"><span class="num" aria-hidden="true">01</span><h3>Valr Pro v2</h3><p>Product interface design, UX/UI</p><a class="chip" href="https://play.google.com/store/apps/details?id=com.valr.valr" target="_blank" rel="noopener">App + Web · 2026 ↗</a></div></li>
-          <li><figure><img src="CleftInject.webp" alt="CleftInject website" loading="lazy" /></figure><div class="info"><span class="num" aria-hidden="true">02</span><h3>CleftInject</h3><p>Website and admin experience</p><a class="chip" href="https://www.cleftinject.org/" target="_blank" rel="noopener">Web + Admin · 2025 ↗</a></div></li>
-          <li><figure><img src="Top5.webp" alt="Top 5 app screens" loading="lazy" style="object-position:top" /></figure><div class="info"><span class="num" aria-hidden="true">03</span><h3>Top 5</h3><p>Digital product interface</p><a class="chip" href="https://top5app.fr/" target="_blank" rel="noopener">App + Admin · 2025 ↗</a></div></li>
-          <li><figure><img src="D05.webp" alt="D05 website" loading="lazy" /></figure><div class="info"><span class="num" aria-hidden="true">04</span><h3>D05</h3><p>Web experience, UX/UI</p><a class="chip" href="https://www.d05eng.com/" target="_blank" rel="noopener">Web · 2025 ↗</a></div></li>
-          <li><figure><img src="Content.webp" alt="Content Pro website" loading="lazy" /></figure><div class="info"><span class="num" aria-hidden="true">05</span><h3>Content Pro</h3><p>Web and administration experience</p><a class="chip" href="https://contentintegritypro.com/" target="_blank" rel="noopener">Web + Admin · 2025 ↗</a></div></li>
+          <li><figure><span class="fill"><img class="bw" src="VALRPRO.webp" alt="Valr Pro app screens" loading="lazy" /><img class="tone" src="VALRPRO.webp" alt="" loading="lazy" /></span></figure><div class="info"><span class="num" aria-hidden="true">01</span><h3>Valr Pro v2</h3><p>Product interface design, UX/UI</p><a class="chip" href="https://play.google.com/store/apps/details?id=com.valr.valr" target="_blank" rel="noopener">App + Web · 2026 ↗</a></div></li>
+          <li><figure><span class="fill"><img class="bw" src="CleftInject.webp" alt="CleftInject website" loading="lazy" /><img class="tone" src="CleftInject.webp" alt="" loading="lazy" /></span></figure><div class="info"><span class="num" aria-hidden="true">02</span><h3>CleftInject</h3><p>Website and admin experience</p><a class="chip" href="https://www.cleftinject.org/" target="_blank" rel="noopener">Web + Admin · 2025 ↗</a></div></li>
+          <li><figure><span class="fill"><img class="bw" src="Top5.webp" alt="Top 5 app screens" loading="lazy" style="object-position:top" /><img class="tone" src="Top5.webp" alt="" loading="lazy" /></span></figure><div class="info"><span class="num" aria-hidden="true">03</span><h3>Top 5</h3><p>Digital product interface</p><a class="chip" href="https://top5app.fr/" target="_blank" rel="noopener">App + Admin · 2025 ↗</a></div></li>
+          <li><figure><span class="fill"><img class="bw" src="D05.webp" alt="D05 website" loading="lazy" /><img class="tone" src="D05.webp" alt="" loading="lazy" /></span></figure><div class="info"><span class="num" aria-hidden="true">04</span><h3>D05</h3><p>Web experience, UX/UI</p><a class="chip" href="https://www.d05eng.com/" target="_blank" rel="noopener">Web · 2025 ↗</a></div></li>
+          <li><figure><span class="fill"><img class="bw" src="Content.webp" alt="Content Pro website" loading="lazy" /><img class="tone" src="Content.webp" alt="" loading="lazy" /></span></figure><div class="info"><span class="num" aria-hidden="true">05</span><h3>Content Pro</h3><p>Web and administration experience</p><a class="chip" href="https://contentintegritypro.com/" target="_blank" rel="noopener">Web + Admin · 2025 ↗</a></div></li>
         </ol>
       </div>
     </section>
@@ -862,6 +871,10 @@
       };
       requestAnimationFrame(glide);
     });
+
+    // Touch screens cannot hover, so the colour fills in once the picture is well on screen
+    const lit = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), { threshold: .6 });
+    document.querySelectorAll('.portrait,.case,.spine li').forEach(el => lit.observe(el));
 
     // Cards lean toward the mouse. Bigger cards lean less, so the edges move about the same
     document.querySelectorAll('.card,.case,.spine figure,.note').forEach(card => {
