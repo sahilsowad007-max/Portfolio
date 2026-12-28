@@ -134,7 +134,7 @@
       .agents{position:static}
       .agents .chip{position:absolute;z-index:3;white-space:nowrap}
       .a1{right:calc(50% + 170px);top:40%}.a2{left:calc(50% + 170px);top:40%}.a3{right:calc(50% + 155px);top:66%}.a4{left:calc(50% + 155px);top:66%}
-      .stats{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);margin:0;z-index:4}
+      .stats{position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0;z-index:4}
     }
 
     .marquee{overflow:hidden;padding-block:40px}
@@ -229,11 +229,11 @@
 
     .headrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(24px,3vw,48px)}
     .headrow h2{margin:0}
-    .car{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+    /* the rows glide, so nothing snaps: snapping would pull them back every frame */
+    .car{display:flex;gap:var(--gap);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
     .car::-webkit-scrollbar{display:none}
-    @media (pointer:fine){.car{cursor:grab}.car.drag,.car.drag *{cursor:grabbing;user-select:none}.car.drag{scroll-snap-type:none}}
-    .car>*{scroll-snap-align:start;min-width:0}
-    .car.gallery{scroll-snap-type:none} /* it glides; snapping would pull it back every frame */
+    @media (pointer:fine){.car{cursor:grab}.car.drag,.car.drag *{cursor:grabbing;user-select:none}}
+    .car>*{min-width:0}
     .gallery>a{flex:0 0 clamp(200px,26vw,320px);display:block;border-radius:clamp(14px,2vw,28px);overflow:hidden}
     .gallery img{width:100%;aspect-ratio:404/316;object-fit:cover;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
     .gallery a:hover img{transform:scale(1.05)}
@@ -758,11 +758,10 @@
       send.disabled = false;
     });
 
-    // Auto-sliding rows: swipeable, and they wait while someone is reading or using them
+    // Gliding rows: swipeable, and they wait while someone is reading or using them
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('.car').forEach(track => {
       let paused = calm, hover = false, visible = false, touched = 0, holding = false;
-      const glides = track.classList.contains('gallery'); // work glides, reviews step
       // A second copy of the row follows the first. Jumping back by exactly one row looks
       // identical, so the slides only ever appear to move forward
       const originals = [...track.children];
@@ -781,11 +780,9 @@
         track.scrollBy({ left: dir * step, behavior: calm ? 'auto' : 'smooth' });
       };
       // Dragging with a mouse (touch screens already swipe on their own)
-      let drag = null, moved = false, snapBack;
+      let drag = null, moved = false;
       track.addEventListener('pointerdown', e => {
         if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        clearTimeout(snapBack);
-        track.classList.remove('drag');
         drag = { x: e.clientX, left: track.scrollLeft, id: e.pointerId };
         moved = false;
       });
@@ -803,10 +800,7 @@
         drag = null;
         if (!moved) return;
         touched = Date.now();
-        if (glides) return track.classList.remove('drag'); // carry on from where it was let go
-        const step = rowWidth() / originals.length;
-        track.scrollTo({ left: Math.round(track.scrollLeft / step) * step, behavior: calm ? 'auto' : 'smooth' });
-        snapBack = setTimeout(() => track.classList.remove('drag'), 500);
+        track.classList.remove('drag'); // carry on from where it was let go
       };
       track.addEventListener('pointerup', release);
       track.addEventListener('pointercancel', release);
@@ -847,15 +841,9 @@
       track.addEventListener('pointerleave', () => { hover = false; });
       ['pointerdown', 'wheel', 'touchstart'].forEach(n => track.addEventListener(n, () => { touched = Date.now(); }, { passive: true }));
       new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }).observe(track);
-      if (!glides) {
-        setInterval(() => {
-          if (!paused && !isStill() && !hover && visible && !document.hidden && !track.contains(document.activeElement) && Date.now() - touched > 6000) go(1);
-        }, 4000);
-        return;
-      }
       ['touchstart', 'touchend', 'touchcancel'].forEach(n => track.addEventListener(n, () => { holding = n === 'touchstart'; touched = Date.now(); }, { passive: true }));
       // Pixels per second. The position is kept here because scrollLeft rounds away small steps
-      const speed = 35;
+      const speed = track.classList.contains('gallery') ? 35 : 22; // reviews are read, so slower
       let at = 0, last = 0, moving = false;
       const glide = now => {
         const dt = Math.min(now - last, 50) / 1000;
