@@ -144,8 +144,7 @@
     @keyframes slide{to{transform:translateX(-50%)}}
 
     .cases{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
-    .case{display:flex;flex-direction:column;min-width:0;border-radius:var(--r);padding:clamp(8px,1.2vw,16px);background:var(--tint);color:#050507;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-    .case:hover{transform:translateY(-4px)}
+    .case{display:flex;flex-direction:column;min-width:0;border-radius:var(--r);padding:clamp(8px,1.2vw,16px);background:var(--tint);color:#050507}
     .case>img{width:100%;aspect-ratio:636/497;object-fit:cover;border-radius:calc(var(--r) - 8px)}
     .case>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(6px,1.2vw,16px) 8px}
     .case p{color:#3c3c46;font-weight:500;font-size:.9375rem}
@@ -185,7 +184,20 @@
     .jobs li:first-child time{color:var(--lblue)}
     .tools li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:18px;font-weight:600}
     .tools span{color:var(--muted);font-size:.8125rem;font-weight:500}
-    .tools i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) var(--v),rgba(255,255,255,.1) var(--v))}
+    .tools i{grid-column:1/-1;position:relative;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.1)}
+    .tools i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);border-radius:3px;background:var(--blue);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+    .tools li:nth-child(2) i::after{transition-delay:.1s}.tools li:nth-child(3) i::after{transition-delay:.2s}.tools li:nth-child(4) i::after{transition-delay:.3s}.tools li:nth-child(5) i::after{transition-delay:.4s}.tools li:nth-child(6) i::after{transition-delay:.5s}
+    .js #skills:not(.filled) .tools i::after{transform:scaleX(0)} /* empty until the card is on screen */
+    @media (hover:hover) and (pointer:fine){
+      .card,.case,.spine figure{transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s}
+      .card:hover,.case:hover,.spine figure:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-6px);border-color:var(--lblue)}
+      .card.blue:hover{border-color:#fff}
+      .note{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+      .note:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-8px)} /* straightens as it lifts */
+      .spine figure:hover img{border-color:var(--lblue)}
+      .reviews{padding-block:10px} /* room for the lift inside the scrolling row */
+    }
+    @media (prefers-reduced-motion:reduce){.card:hover,.case:hover,.spine figure:hover{transform:none}.note:hover{transform:rotate(var(--r2))}.tools i::after{transition:none}}
     .lower{margin-top:var(--gap)}
     @media (min-width:1100px){
       .bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -198,6 +210,7 @@
     .car::-webkit-scrollbar{display:none}
     @media (pointer:fine){.car{cursor:grab}.car.drag,.car.drag *{cursor:grabbing;user-select:none}.car.drag{scroll-snap-type:none}}
     .car>*{scroll-snap-align:start;min-width:0}
+    .car.gallery{scroll-snap-type:none} /* it glides; snapping would pull it back every frame */
     .gallery>a{flex:0 0 clamp(200px,26vw,320px);display:block;border-radius:clamp(14px,2vw,28px);overflow:hidden}
     .gallery img{width:100%;aspect-ratio:404/316;object-fit:cover;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
     .gallery a:hover img{transform:scale(1.05)}
@@ -208,6 +221,8 @@
     .reviews blockquote{font-size:clamp(.9375rem,1.2vw,1.0625rem);font-weight:500;line-height:1.55}
     .reviews blockquote::before{content:"\201C";display:block;font-size:4rem;line-height:.8;color:var(--lblue)}
     .reviews .blue blockquote::before{color:#fff}
+    .reviews mark{background:var(--blue);color:#fff;font-weight:700;padding:.05em .22em;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    .reviews .blue mark{background:#fff;color:var(--blue)}
     .reviews figcaption{font-size:.875rem;font-weight:600;color:var(--muted)}
     .reviews figcaption b{display:block;color:var(--text);font-size:.9375rem}
     .reviews .blue figcaption,.reviews .blue figcaption b{color:#fff}
@@ -432,6 +447,27 @@
       </div>
     </section>
 
+    <section id="reviews">
+      <div class="wrap">
+        <h2>Five stars.</h2>
+        <p class="lead">Client reviews from Fiverr</p>
+        <div class="reviews car" id="reviewTrack" role="group" aria-label="Client reviews">
+          <figure class="card"><blockquote><mark>Sahil</mark>, who has been helping with the UI design process, really made me feel confident about choosing him. He doesn't just focus on completing tasks; he genuinely cares about understanding and bringing your vision to life. Communication has been excellent, and everything has been delivered on time. The first phase has been a great experience, and I'm happy with the collaboration.</blockquote><figcaption><b>Daniel Smith</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> United States</figcaption></figure>
+          <figure class="card blue"><blockquote>I'm building my app step by step with this developer, and the experience has been really positive so far. Communication is always professional, clear, and timely. He understands my ideas, pays close attention to every phase, and is always willing to make improvements based on my feedback. His organized workflow and technical knowledge give me confidence in the project. Excited to continue working together. Highly recommended!</blockquote><figcaption><b>Ahmed Hassan</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Egypt</figcaption></figure>
+          <figure class="card"><blockquote><mark>Sahil</mark>'s response time is impressive! I never had to wait more than 30 minutes to hear back. He's very responsive, attentive, and easy to communicate with.</blockquote><figcaption><b>Sophia Williams</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> United Kingdom</figcaption></figure>
+          <figure class="card"><blockquote><mark>Sahil</mark> is great to work with. His communication is excellent, he pays attention to the smallest details, and he's always open to discussing ideas and finding practical solutions. Overall, a great experience.</blockquote><figcaption><b>Liam Wilson</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Australia</figcaption></figure>
+          <figure class="card blue"><blockquote>A very professional developer with excellent communication throughout the project. <mark>Sahil</mark> has handled everything smoothly, and I appreciate his dedication. I would definitely consider working with him again.</blockquote><figcaption><b>Emma Schneider</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Germany</figcaption></figure>
+          <figure class="card"><blockquote>I've been purchasing services on Fiverr for more than 15 years and have completed over 600 orders. From my experience, <mark>Sahil</mark> is easily among the top 10 sellers I've worked with. His professionalism, attention to detail, communication, and flexibility in understanding my requirements really stand out. Definitely one of my strongest recommendations.</blockquote><figcaption><b>Arjun Sharma</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> India</figcaption></figure>
+          <figure class="card"><blockquote><mark>Sahil</mark> was very patient and understanding throughout the process. I really appreciate how he listened to my ideas and worked closely with me to turn my vision into the final product. Great experience!</blockquote><figcaption><b>Olivia Chen</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Singapore</figcaption></figure>
+          <figure class="card blue"><blockquote>The delivery has been excellent so far. <mark>Sahil</mark> understood the requirements clearly and was quick to apply the feedback and changes I suggested. Really happy with his work and overall approach.</blockquote><figcaption><b>Lucas Martin</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> France</figcaption></figure>
+          <figure class="card"><blockquote><mark>Sahil</mark> is very professional and approachable. He's easy to communicate with, understands what you need, and works incredibly fast. The overall experience has been even better than I expected. Definitely satisfied with his service!</blockquote><figcaption><b>Ayesha Rahman</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Pakistan</figcaption></figure>
+          <figure class="card"><blockquote>Honestly, <mark>Sahil</mark> is one of the best sellers I've worked with on Fiverr. My order is part of a large and complex project, but he has been managing each stage professionally and keeping me informed throughout the process. His step-by-step approach makes everything easier to understand. I highly recommend his services. Thank you for the great effort!</blockquote><figcaption><b>Omar Khalid</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Saudi Arabia</figcaption></figure>
+          <figure class="card blue"><blockquote>Once <mark>Sahil</mark> fully understands your requirements, he puts in the effort to deliver beyond expectations. He's attentive, dedicated, and committed to getting things right. Highly recommended!</blockquote><figcaption><b>Rayan Ahmed</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Bangladesh</figcaption></figure>
+          <figure class="card"><blockquote>It's been a pleasure working with <mark>Sahil</mark>, and I'm looking forward to collaborating with him on more projects in the future. Great communication, smooth cooperation, and a positive overall experience!</blockquote><figcaption><b>Maria Garcia</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Spain</figcaption></figure>
+          <figure class="card"><blockquote><mark>Sahil</mark> is great to work with! His work quality and overall performance have been impressive. I really appreciate his dedication and effort throughout the project.</blockquote><figcaption><b>Kenji Tanaka</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Japan</figcaption></figure>
+        </div>
+      </div>
+    </section>
     <section id="live" class="center">
       <div class="wrap">
         <h2>Live products, real users.</h2>
@@ -566,27 +602,6 @@
       </div>
     </section>
 
-    <section id="reviews">
-      <div class="wrap">
-        <h2>Five stars.</h2>
-        <p class="lead">Client reviews from Fiverr</p>
-        <div class="reviews car" id="reviewTrack" role="group" aria-label="Client reviews">
-          <figure class="card"><blockquote>Sahil, who has been helping with the UI design process, really made me feel confident about choosing him. He doesn't just focus on completing tasks; he genuinely cares about understanding and bringing your vision to life. Communication has been excellent, and everything has been delivered on time. The first phase has been a great experience, and I'm happy with the collaboration.</blockquote><figcaption><b>Daniel Smith</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> United States</figcaption></figure>
-          <figure class="card blue"><blockquote>I'm building my app step by step with this developer, and the experience has been really positive so far. Communication is always professional, clear, and timely. He understands my ideas, pays close attention to every phase, and is always willing to make improvements based on my feedback. His organized workflow and technical knowledge give me confidence in the project. Excited to continue working together. Highly recommended!</blockquote><figcaption><b>Ahmed Hassan</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Egypt</figcaption></figure>
-          <figure class="card"><blockquote>Sahil's response time is impressive! I never had to wait more than 30 minutes to hear back. He's very responsive, attentive, and easy to communicate with.</blockquote><figcaption><b>Sophia Williams</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> United Kingdom</figcaption></figure>
-          <figure class="card"><blockquote>Sahil is great to work with. His communication is excellent, he pays attention to the smallest details, and he's always open to discussing ideas and finding practical solutions. Overall, a great experience.</blockquote><figcaption><b>Liam Wilson</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Australia</figcaption></figure>
-          <figure class="card blue"><blockquote>A very professional developer with excellent communication throughout the project. Sahil has handled everything smoothly, and I appreciate his dedication. I would definitely consider working with him again.</blockquote><figcaption><b>Emma Schneider</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Germany</figcaption></figure>
-          <figure class="card"><blockquote>I've been purchasing services on Fiverr for more than 15 years and have completed over 600 orders. From my experience, Sahil is easily among the top 10 sellers I've worked with. His professionalism, attention to detail, communication, and flexibility in understanding my requirements really stand out. Definitely one of my strongest recommendations.</blockquote><figcaption><b>Arjun Sharma</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> India</figcaption></figure>
-          <figure class="card"><blockquote>Sahil was very patient and understanding throughout the process. I really appreciate how he listened to my ideas and worked closely with me to turn my vision into the final product. Great experience!</blockquote><figcaption><b>Olivia Chen</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Singapore</figcaption></figure>
-          <figure class="card blue"><blockquote>The delivery has been excellent so far. Sahil understood the requirements clearly and was quick to apply the feedback and changes I suggested. Really happy with his work and overall approach.</blockquote><figcaption><b>Lucas Martin</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> France</figcaption></figure>
-          <figure class="card"><blockquote>Sahil is very professional and approachable. He's easy to communicate with, understands what you need, and works incredibly fast. The overall experience has been even better than I expected. Definitely satisfied with his service!</blockquote><figcaption><b>Ayesha Rahman</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Pakistan</figcaption></figure>
-          <figure class="card"><blockquote>Honestly, Sahil is one of the best sellers I've worked with on Fiverr. My order is part of a large and complex project, but he has been managing each stage professionally and keeping me informed throughout the process. His step-by-step approach makes everything easier to understand. I highly recommend his services. Thank you for the great effort!</blockquote><figcaption><b>Omar Khalid</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Saudi Arabia</figcaption></figure>
-          <figure class="card blue"><blockquote>Once Sahil fully understands your requirements, he puts in the effort to deliver beyond expectations. He's attentive, dedicated, and committed to getting things right. Highly recommended!</blockquote><figcaption><b>Rayan Ahmed</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Bangladesh</figcaption></figure>
-          <figure class="card"><blockquote>It's been a pleasure working with Sahil, and I'm looking forward to collaborating with him on more projects in the future. Great communication, smooth cooperation, and a positive overall experience!</blockquote><figcaption><b>Maria Garcia</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Spain</figcaption></figure>
-          <figure class="card"><blockquote>Sahil is great to work with! His work quality and overall performance have been impressive. I really appreciate his dedication and effort throughout the project.</blockquote><figcaption><b>Kenji Tanaka</b><span role="img" aria-label="5 out of 5 stars">★★★★★</span> Japan</figcaption></figure>
-        </div>
-      </div>
-    </section>
     <section id="contact">
       <div class="wrap">
       <p class="turn">Your turn.</p>
@@ -717,7 +732,8 @@
     // Auto-sliding rows: swipeable, and they wait while someone is reading or using them
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.querySelectorAll('.car').forEach(track => {
-      let paused = calm, hover = false, visible = false, touched = 0;
+      let paused = calm, hover = false, visible = false, touched = 0, holding = false;
+      const glides = track.classList.contains('gallery'); // work glides, reviews step
       // A second copy of the row follows the first. Jumping back by exactly one row looks
       // identical, so the slides only ever appear to move forward
       const originals = [...track.children];
@@ -757,6 +773,8 @@
         if (!drag) return;
         drag = null;
         if (!moved) return;
+        touched = Date.now();
+        if (glides) return track.classList.remove('drag'); // carry on from where it was let go
         const step = rowWidth() / originals.length;
         track.scrollTo({ left: Math.round(track.scrollLeft / step) * step, behavior: calm ? 'auto' : 'smooth' });
         snapBack = setTimeout(() => track.classList.remove('drag'), 500);
@@ -800,9 +818,40 @@
       track.addEventListener('pointerleave', () => { hover = false; });
       ['pointerdown', 'wheel', 'touchstart'].forEach(n => track.addEventListener(n, () => { touched = Date.now(); }, { passive: true }));
       new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }).observe(track);
-      setInterval(() => {
-        if (!paused && !isStill() && !hover && visible && !document.hidden && !track.contains(document.activeElement) && Date.now() - touched > 6000) go(1);
-      }, 4000);
+      if (!glides) {
+        setInterval(() => {
+          if (!paused && !isStill() && !hover && visible && !document.hidden && !track.contains(document.activeElement) && Date.now() - touched > 6000) go(1);
+        }, 4000);
+        return;
+      }
+      ['touchstart', 'touchend', 'touchcancel'].forEach(n => track.addEventListener(n, () => { holding = n === 'touchstart'; touched = Date.now(); }, { passive: true }));
+      // Pixels per second. The position is kept here because scrollLeft rounds away small steps
+      const speed = 35;
+      let at = 0, last = 0, moving = false;
+      const glide = now => {
+        const dt = Math.min(now - last, 50) / 1000;
+        last = now;
+        const run = !paused && !isStill() && !hover && !holding && !drag && visible && !track.querySelector(':focus-visible') && Date.now() - touched > 2000;
+        if (run) {
+          if (!moving) at = track.scrollLeft; // pick up wherever the visitor left it
+          at = (at + speed * dt) % rowWidth();
+          track.scrollLeft = at;
+        }
+        moving = run;
+        requestAnimationFrame(glide);
+      };
+      requestAnimationFrame(glide);
+    });
+
+    // Cards lean toward the mouse. Bigger cards lean less, so the edges move about the same
+    document.querySelectorAll('.card,.case,.spine figure,.note').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' || calm || isStill()) return;
+        const r = card.getBoundingClientRect(), max = Math.min(6, 2000 / Math.max(r.width, r.height));
+        card.style.setProperty('--rx', ((0.5 - (e.clientY - r.top) / r.height) * max).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * max).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', () => { card.style.removeProperty('--rx'); card.style.removeProperty('--ry'); });
     });
   </script>
   <script>
@@ -861,6 +910,7 @@
           seen.unobserve(el);
           el.style.setProperty('--d', delay + 'ms');
           el.classList.add('in');
+          if (el.id === 'skills') setTimeout(() => el.classList.add('filled'), delay + 500);
           // hand the element back to its own hover and layout styles
           setTimeout(() => { el.classList.remove('reveal', 'in'); el.style.removeProperty('--d'); }, delay + 1000);
         });
