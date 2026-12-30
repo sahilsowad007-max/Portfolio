@@ -211,6 +211,18 @@
       .spine figure:hover img{border-color:var(--lblue)}
       .reviews{padding-block:10px} /* room for the lift inside the scrolling row */
     }
+    /* How I work: the blue is liquid. It stretches out of one card and swallows the one under the mouse */
+    .steps{position:relative;isolation:isolate}
+    .steps>li.card{position:relative;background:none;border-color:transparent}
+    .steps>li.card:hover{transform:none;border-color:transparent}
+    .steps>li.card::before{content:"";position:absolute;inset:-1px;z-index:0;border-radius:inherit;border:1px solid var(--line);background:var(--surf)}
+    .steps>li.card>*{position:relative;z-index:2}
+    .steps>li.card.blue::before{border-color:var(--blue);background:var(--blue)}
+    .steps>li.card p{transition:color .25s}
+    .steps>li.card.on p{color:#fff;transition-delay:.3s}
+    .goo{position:absolute;inset:-48px;z-index:1;pointer-events:none;list-style:none}
+    .goo.moving{filter:url(#goo)}
+    .goo i{position:absolute;left:0;top:0;background:var(--blue)}
     @media (prefers-reduced-motion:reduce){nav ul{translate:none!important;scale:none!important}.menu-toggle i{transition:none!important}.card:hover,.case:hover,.spine figure:hover{transform:none}.note:hover{transform:rotate(var(--r2))}.tools i::after{transition:none}}
     .lower{margin-top:var(--gap)}
     .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:clamp(24px,3vw,48px)}
@@ -970,6 +982,130 @@
       const shown = new Promise(r => setTimeout(r, 1200));
       shown.then(start);
       setTimeout(start, 3000);
+    })();
+  </script>
+  <script>
+    // How I work: liquid blue that jumps between cards like a symbiote, and returns to Deliver
+    (() => {
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      const list = document.querySelector('.steps');
+      const cards = [...list.children];
+      const home = list.querySelector('.blue');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const PAD = 48, STRAND = 16;
+      list.insertAdjacentHTML('beforebegin', '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="13"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 28 -12"/></filter></svg>');
+      const layer = document.createElement('li');
+      layer.className = 'goo';
+      layer.setAttribute('aria-hidden', 'true');
+      const drop = () => layer.appendChild(document.createElement('i'));
+      const strand = Array.from({ length: STRAND }, drop);
+      const headEl = drop();
+      let current = home, bodies = [], head = null, frame = 0, last = 0, time = 0;
+
+      const box = card => ({ x: card.offsetLeft + card.offsetWidth / 2 + PAD, y: card.offsetTop + card.offsetHeight / 2 + PAD, w: card.offsetWidth, h: card.offsetHeight });
+      // damped spring: moves o[k] towards "to" and keeps its speed, so it can change course midway
+      const spring = (o, k, to, stiff, damp, dt) => {
+        const v = 'v' + k;
+        o[v] = (o[v] || 0) + ((to - o[k]) * stiff - (o[v] || 0) * damp) * dt;
+        o[k] += o[v] * dt;
+      };
+      const paint = (el, x, y, w, h, radius) => {
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+        el.style.borderRadius = radius + 'px';
+        el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px)`;
+      };
+      const round = () => parseFloat(getComputedStyle(home).borderTopLeftRadius) || 32;
+      const draw = () => {
+        const r = round();
+        bodies.forEach(b => {
+          const w = Math.max(0, b.w), h = Math.max(0, b.h);
+          const fill = Math.min(1, w / b.card.offsetWidth, h / b.card.offsetHeight);
+          paint(b.el, b.x, b.y, w, h, Math.min(w, h) / 2 * (1 - fill) + r * fill); // a drop when small, a card when full
+        });
+      };
+
+      const step = dt => {
+        time += dt;
+        const lead = bodies[bodies.length - 1], tail = bodies[bodies.length - 2];
+        const goal = box(current);
+        lead.age += dt;
+        spring(head, 'x', goal.x, 130, 17, dt);
+        spring(head, 'y', goal.y, 130, 17, dt);
+        // the new card fills once the drop has nearly arrived, with a little wobble
+        const arrived = Math.hypot(goal.x - head.x, goal.y - head.y) < 110 && lead.age > .12;
+        if (arrived) lead.open = true;
+        spring(lead, 'w', lead.open ? goal.w : 0, 190, 17, dt);
+        spring(lead, 'h', lead.open ? goal.h : 0, 150, 15, dt);
+        lead.x = goal.x; lead.y = goal.y;
+        // everything left behind is pulled after the drop and shrinks
+        bodies.slice(0, -1).forEach(b => {
+          spring(b, 'w', 0, 55, 15, dt);
+          spring(b, 'h', 0, 75, 17, dt);
+          spring(b, 'x', head.x, 26, 10, dt);
+          spring(b, 'y', head.y, 26, 10, dt);
+        });
+        // the strand between what is left and the drop: thick at both ends, thin and writhing in the middle
+        const from = tail || lead;
+        const dx = head.x - from.x, dy = head.y - from.y, gap = Math.hypot(dx, dy) || 1;
+        const supply = tail ? Math.max(0, Math.min(1, Math.min(tail.w, tail.h) / 40)) : 0;
+        strand.forEach((el, i) => {
+          const at = (i + .5) / STRAND, mid = Math.sin(Math.PI * at);
+          const wave = Math.sin(at * 9 - time * 16) * 20 * mid;
+          const size = Math.max(0, (64 - 30 * mid + 7 * Math.sin(i * 2.4 + time * 11)) * supply * Math.min(1, gap / 80));
+          paint(el, from.x + dx * at - dy / gap * wave, from.y + dy * at + dx / gap * wave, size, size, size / 2);
+        });
+        const speed = Math.hypot(head.vx || 0, head.vy || 0);
+        const size = lead.open ? Math.max(0, 96 - lead.w / 2) : 96 + Math.sin(time * 22) * 8;
+        paint(headEl, head.x, head.y, size + Math.min(speed / 40, 26), size, size / 2);
+        headEl.style.transform += ` rotate(${Math.atan2(head.vy || 0, head.vx || 0)}rad)`;
+        draw();
+        while (bodies.length > 1 && bodies[0].w < 6 && bodies[0].h < 6) bodies.shift().el.remove();
+        return bodies.length > 1 || Math.abs(lead.w - goal.w) + Math.abs(lead.h - goal.h) + Math.abs(lead.vw || 0) / 20 > 1;
+      };
+
+      const rest = () => {
+        const lead = bodies[bodies.length - 1];
+        Object.assign(lead, box(lead.card), { open: true, vw: 0, vh: 0 });
+        [headEl, ...strand].forEach(el => paint(el, 0, 0, 0, 0, 0));
+        layer.classList.remove('moving');
+        draw();
+      };
+      const tick = now => {
+        let going = true;
+        // small fixed steps keep the springs steady on slow frames
+        for (let left = Math.min((now - last) / 1000, .05); left > 0; left -= 1 / 120) going = step(Math.min(left, 1 / 120));
+        last = now;
+        if (going) frame = requestAnimationFrame(tick);
+        else { frame = 0; rest(); }
+      };
+
+      const move = card => {
+        if (!layer.isConnected) { // hand the fixed blue card over to the liquid on first use
+          list.appendChild(layer);
+          bodies = [{ card: home, el: drop(), open: true, age: 1, ...box(home) }];
+          head = { ...box(home) };
+          home.classList.remove('blue');
+          home.classList.add('on');
+          draw();
+        }
+        if (card === current) return;
+        current.classList.remove('on');
+        card.classList.add('on');
+        current = card;
+        const goal = box(card);
+        bodies.push({ card, el: drop(), open: false, age: 0, x: goal.x, y: goal.y, w: 0, h: 0 });
+        if (still) {
+          while (bodies.length > 1) bodies.shift().el.remove();
+          rest();
+          return;
+        }
+        layer.classList.add('moving');
+        if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+      };
+      cards.forEach(card => card.addEventListener('pointerenter', () => move(card)));
+      list.addEventListener('pointerleave', () => move(home));
+      addEventListener('resize', () => { if (bodies.length && !frame) rest(); });
     })();
   </script>
   <script>
